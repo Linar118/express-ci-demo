@@ -1,28 +1,28 @@
-name: Release Express app
+name: Release Express App                                # Название workflow (отображается в GitHub)
+                                                         
+on:                                                      # Событие, которое запускает workflow
+  push:                                                  # Когда происходит push (отправка кода)
+    branches:                                            # Отслеживаемые ветки
+      - main                                             # Только ветка main (master)
 
-on:
-  push:
-    branches:
-      - main
+jobs:                                                    # Список задач (могут быть параллельными)
+  build:                                                 # ID задачи (произвольное имя)
+    name: Build and push Docker image                   # Отображаемое имя задачи
+    runs-on: ubuntu-latest                               # На какой ОС запускать (Ubuntu последняя версия)
 
-jobs:
-  build:
-    name: Build and push Docker image
-    runs-on: ubuntu-latest
+    steps:                                               # Последовательные шаги внутри задачи
+      - name: Checkout code                             # Шаг 1: скачать код репозитория
+        uses: actions/checkout@v3                       # Использовать готовый action для checkout (клонирования)
 
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v3
+      - name: Login to Docker Hub                       # Шаг 2: войти в Docker Hub
+        uses: docker/login-action@v2                    # Использовать action для авторизации в Docker
+        with:                                            # Параметры для action выше
+          username: ${{ secrets.DOCKERHUB_USERNAME }}   # Логин из секретов (не хранить в коде!)
+          password: ${{ secrets.DOCKERHUB_TOKEN }}      # Токен из секретов (вместо пароля)
 
-      - name: Login to Docker Hub
-        uses: docker/login-action@v2
-        with:
-          username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
-
-      - name: Build and push Docker image
-        uses: docker/build-push-action@v4
-        with:
-          context: .
-          push: true
-          tags: ${{ secrets.DOCKERHUB_USERNAME }}/express-app:latest
+      - name: Build and push Docker image               # Шаг 3: собрать Docker образ и загрузить
+        uses: docker/build-push-action@v4               # Action для сборки и пуша образа
+        with:                                            # Параметры сборки
+          context: .                                    # Где искать Dockerfile (текущая папка)
+          push: true                                    # true = загрузить в Docker Hub (false = только собрать)
+          tags: ${{ secrets.DOCKERHUB_USERNAME }}/express-app:latest  # Имя образа: пользователь/приложение:версия
